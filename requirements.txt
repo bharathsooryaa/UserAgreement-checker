@@ -1,0 +1,27 @@
+# Core LangChain Framework
+langchain>=0.2.0
+langchain-core>=0.2.0
+langchain-community>=0.2.0
+langchain-openai>=0.1.0          # For LM Studio fallback
+langchain-google-genai>=1.0.0    # For Google Gemini API
+
+# Database & Embeddings
+numpy>=1.24.0
+sentence-transformers>=2.2.0
+langchain-huggingface>=0.1.0     # local HuggingFace embeddings
+torch>=2.0.0
+
+
+# Document Scraping & Parsing
+playwright>=1.40.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+pypdf>=3.17.0
+
+# Web Interface
+streamlit>=1.30.0
+
+# Utilities
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+mcp>=1.0.0

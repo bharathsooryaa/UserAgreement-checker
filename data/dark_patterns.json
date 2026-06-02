@@ -1,0 +1,44 @@
+[
+  {
+    "category": "arbitration",
+    "pattern_name": "Forced Arbitration & Class Action Waiver",
+    "description": "Clauses that force users to resolve disputes through private arbitration rather than the public court system, and strip the right to participate in class-action lawsuits.",
+    "risk_level": "red",
+    "indicators": ["arbitration", "class action", "waive", "dispute", "individual capacity", "american arbitration association"]
+  },
+  {
+    "category": "data_sharing",
+    "pattern_name": "Broad Data Collection & Third-Party Selling",
+    "description": "Clauses that grant the company wide permissions to collect, track, aggregate, sell, or share user personal information, behavior, or device data with unnamed third parties.",
+    "risk_level": "red",
+    "indicators": ["sell", "share", "third party", "partners", "advertisers", "collect", "cookies", "track"]
+  },
+  {
+    "category": "liability",
+    "pattern_name": "Severe Liability Limitation & Full Indemnity",
+    "description": "Clauses that limit company liability to a tiny sum (or zero) for negligence or data breaches, or force the user to pay for the company's legal fees (indemnification).",
+    "risk_level": "red",
+    "indicators": ["indemnify", "hold harmless", "limitation of liability", "maximum liability", "as is", "no warranty", "indirect damages"]
+  },
+  {
+    "category": "ip_ownership",
+    "pattern_name": "Perpetual User Content Licensing",
+    "description": "Clauses where the company claims a perpetual, irrevocable, worldwide, royalty-free license to use, display, modify, or sell user-generated content.",
+    "risk_level": "red",
+    "indicators": ["license", "user content", "royalty-free", "perpetual", "irrevocable", "worldwide", "sub-licensable"]
+  },
+  {
+    "category": "unilateral_changes",
+    "pattern_name": "Unilateral Terms Modification Without Notice",
+    "description": "Clauses allowing the company to change the terms, pricing, or features at any time without notifying the user, placing the burden on the user to check back.",
+    "risk_level": "yellow",
+    "indicators": ["change at any time", "modify", "update terms", "check periodically", "sole discretion"]
+  },
+  {
+    "category": "termination",
+    "pattern_name": "Arbitrary Termination Without Appeal",
+    "description": "Clauses that permit the company to terminate a user's account, delete their content, or deny service at any time for any reason (or no reason) without warning or recourse.",
+    "risk_level": "yellow",
+    "indicators": ["terminate", "suspend", "discontinue", "sole discretion", "without notice", "disable"]
+  }
+]
