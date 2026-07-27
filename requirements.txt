@@ -8,7 +8,10 @@ langchain-huggingface>=0.1.0     # HuggingFace Inference API + embeddings
 # Database & Embeddings
 numpy>=1.24.0
 sentence-transformers>=2.2.0
-torch>=2.0.0
+
+# sentence-transformers pulls torch automatically; CPU-only wheel saves ~2GB
+# If build times out, add: --extra-index-url https://download.pytorch.org/whl/cpu
+# in a Dockerfile instead
 
 
 # Document Scraping & Parsing
