@@ -3,9 +3,9 @@ import time
 import requests
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceInferenceAPIEmbeddings
 
-from config import EMBEDDING_MODEL, EMBEDDING_DEVICE
+from config import EMBEDDING_MODEL, HF_TOKEN
 from rag.chunker import ClauseAwareSplitter
 from db.queries import insert_document, insert_clause
 
@@ -13,11 +13,10 @@ class TOSIngestor:
     def __init__(self):
         self.splitter = ClauseAwareSplitter()
         
-        # Load local embeddings model using langchain-huggingface
-        self.embeddings = HuggingFaceEmbeddings(
-            model_name=EMBEDDING_MODEL,
-            model_kwargs={"device": EMBEDDING_DEVICE},
-            encode_kwargs={"normalize_embeddings": True}
+        # Use HuggingFace Inference API for embeddings (no local model download)
+        self.embeddings = HuggingFaceInferenceAPIEmbeddings(
+            api_key=HF_TOKEN,
+            model_name=EMBEDDING_MODEL
         )
 
     def scrape_url(self, url: str) -> str:

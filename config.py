@@ -1,21 +1,6 @@
 import os
-import warnings
-import logging
 from pathlib import Path
 from dotenv import load_dotenv
-
-# Suppress annoying Hugging Face transformers lazy-loading __path__ warnings
-warnings.filterwarnings("ignore", category=UserWarning, message=".*Accessing `__path__`.*")
-warnings.filterwarnings("ignore", category=DeprecationWarning, message=".*Accessing `__path__`.*")
-
-class TransformersPathWarningFilter(logging.Filter):
-    def filter(self, record):
-        msg = record.getMessage()
-        if "Accessing `__path__` from" in msg or "Accessing __path__ from" in msg:
-            return False
-        return True
-
-logging.getLogger("transformers").addFilter(TransformersPathWarningFilter())
 
 # Load environment variables
 load_dotenv()
@@ -31,10 +16,9 @@ POSTGRES_URL = f"sqlite:///{DB_PATH}"
 DARK_PATTERNS_JSON = BASE_DIR / "data" / "dark_patterns.json"
 
 # Embedding Model Config
-# Using sentence-transformers/all-MiniLM-L6-v2 as default for fast local execution (384 dims, 120MB)
-# Can be changed to BAAI/bge-large-en-v1.5 (1024 dims) in .env if needed
+# Uses HuggingFace Inference API (no local torch/model download needed)
+# Free tier supports sentence-transformers/all-MiniLM-L6-v2
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-EMBEDDING_DEVICE = os.getenv("EMBEDDING_DEVICE", "cpu")
 
 # LLM Configurations
 # HuggingFace Inference API (Primary - Free Serverless Tier)

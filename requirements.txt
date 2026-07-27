@@ -3,16 +3,10 @@ langchain>=0.2.0
 langchain-core>=0.2.0
 langchain-community>=0.2.0
 langchain-openai>=0.1.0          # For LM Studio fallback
-langchain-huggingface>=0.1.0     # HuggingFace Inference API + embeddings
+langchain-huggingface>=0.1.0     # HuggingFace Inference API (LLM + embeddings)
 
-# Database & Embeddings
+# Database & Vector Search
 numpy>=1.24.0
-sentence-transformers>=2.2.0
-
-# sentence-transformers pulls torch automatically; CPU-only wheel saves ~2GB
-# If build times out, add: --extra-index-url https://download.pytorch.org/whl/cpu
-# in a Dockerfile instead
-
 
 # Document Scraping & Parsing
 beautifulsoup4>=4.12.0
