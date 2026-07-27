@@ -37,9 +37,10 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM
 EMBEDDING_DEVICE = os.getenv("EMBEDDING_DEVICE", "cpu")
 
 # LLM Configurations
-# Gemini (Primary - Free Tier API)
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+# HuggingFace Inference API (Primary - Free Serverless Tier)
+# Get your token from https://huggingface.co/settings/tokens
+HF_TOKEN = os.getenv("HF_TOKEN", "")
+HF_INFERENCE_MODEL = os.getenv("HF_INFERENCE_MODEL", "mistralai/Mistral-7B-Instruct-v0.3")
 
 # LM Studio (Secondary / Fallback - Local API)
 LM_STUDIO_BASE_URL = os.getenv("LM_STUDIO_BASE_URL", "http://localhost:1234/v1")

@@ -1,9 +1,9 @@
 import json
 from langchain_core.tools import StructuredTool
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_huggingface import HuggingFaceEndpoint
 from langchain_openai import ChatOpenAI
 
-from config import GEMINI_API_KEY, GEMINI_MODEL, LM_STUDIO_BASE_URL, LM_STUDIO_MODEL, DARK_PATTERNS_JSON
+from config import HF_TOKEN, HF_INFERENCE_MODEL, LM_STUDIO_BASE_URL, LM_STUDIO_MODEL, DARK_PATTERNS_JSON
 from models.schemas import (
     TOSIngestInput, TOSQueryInput, TOSFlagInput, TOSScoreInput, TOSDiffInput, TOSReportInput
 )
@@ -26,55 +26,57 @@ def extract_text_content(content) -> str:
         return "".join(text_parts)
     return str(content)
 
-# Thread-safe global cache for Gemini connection status
-_GEMINI_CACHE = {
-    "key": None,
+# Thread-safe global cache for HF Inference connection status
+_HF_CACHE = {
+    "token": None,
     "model": None,
     "available": None
 }
 
 def get_llm():
-    """LLM Factory: returns Gemini primary LLM if valid and functional, otherwise falls back to LM Studio."""
-    global _GEMINI_CACHE
+    """LLM Factory: returns HuggingFace Inference API primary LLM, otherwise falls back to LM Studio."""
+    global _HF_CACHE
     
-    current_key = GEMINI_API_KEY.strip()
-    current_model = GEMINI_MODEL.strip()
+    current_token = HF_TOKEN.strip()
+    current_model = HF_INFERENCE_MODEL.strip()
     
-    if not current_key:
+    if not current_token:
         return ChatOpenAI(
             base_url=LM_STUDIO_BASE_URL,
             api_key="lm-studio",
             model=LM_STUDIO_MODEL,
             temperature=0.1
         )
+    
+    # Test model availability if cache is empty or credentials changed
+    if (_HF_CACHE["token"] != current_token or 
+        _HF_CACHE["model"] != current_model or 
+        _HF_CACHE["available"] is None):
         
-    # Test model availability and connectivity if cache is empty or credentials changed
-    if (_GEMINI_CACHE["key"] != current_key or 
-        _GEMINI_CACHE["model"] != current_model or 
-        _GEMINI_CACHE["available"] is None):
-        
-        _GEMINI_CACHE["key"] = current_key
-        _GEMINI_CACHE["model"] = current_model
+        _HF_CACHE["token"] = current_token
+        _HF_CACHE["model"] = current_model
         
         try:
-            test_llm = ChatGoogleGenerativeAI(
-                model=current_model,
-                google_api_key=current_key,
-                temperature=0.1
+            test_llm = HuggingFaceEndpoint(
+                repo_id=current_model,
+                huggingfacehub_api_token=current_token,
+                temperature=0.1,
+                max_new_tokens=512,
             )
-            # Send a fast test query to verify API key and model validity
+            # Quick connectivity test
             test_llm.invoke("Hi")
-            _GEMINI_CACHE["available"] = True
-            print(f"Gemini connection verification successful for model '{current_model}'.")
+            _HF_CACHE["available"] = True
+            print(f"HF Inference connection verified for model '{current_model}'.")
         except Exception as e:
-            _GEMINI_CACHE["available"] = False
-            print(f"Gemini connection verification failed: {e}. Falling back to LM Studio...")
+            _HF_CACHE["available"] = False
+            print(f"HF Inference connection failed: {e}. Falling back to LM Studio...")
             
-    if _GEMINI_CACHE["available"]:
-        return ChatGoogleGenerativeAI(
-            model=current_model,
-            google_api_key=current_key,
-            temperature=0.1
+    if _HF_CACHE["available"]:
+        return HuggingFaceEndpoint(
+            repo_id=current_model,
+            huggingfacehub_api_token=current_token,
+            temperature=0.1,
+            max_new_tokens=512,
         )
     else:
         return ChatOpenAI(

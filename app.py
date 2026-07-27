@@ -11,7 +11,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-from config import GEMINI_API_KEY, LM_STUDIO_BASE_URL
+from config import HF_TOKEN, LM_STUDIO_BASE_URL
 from db.queries import get_documents, delete_document, get_clauses
 from rag.ingestor import TOSIngestor
 from agent.tools import tos_flag, tos_score, tos_query, tos_diff, tos_report, get_llm
@@ -128,41 +128,41 @@ st.sidebar.markdown("---")
 # LLM Status Indicator
 st.sidebar.subheader("LLM Core Status")
 
-active_gemini_key = GEMINI_API_KEY
-if not active_gemini_key:
-    if "gemini_api_key" in st.session_state and st.session_state["gemini_api_key"]:
-        active_gemini_key = st.session_state["gemini_api_key"]
+active_hf_token = HF_TOKEN
+if not active_hf_token:
+    if "hf_token" in st.session_state and st.session_state["hf_token"]:
+        active_hf_token = st.session_state["hf_token"]
 
-if active_gemini_key:
-    st.sidebar.success("🟢 Google Gemini (Active)")
-    st.sidebar.info("Model: `gemini-1.5-flash`")
+if active_hf_token:
+    st.sidebar.success("🟢 HuggingFace Inference (Active)")
+    st.sidebar.info("Model: `mistralai/Mistral-7B-Instruct-v0.3`")
     
-    # Propagate the active API key to environment variables and configuration objects
+    # Propagate the active token to environment variables and configuration objects
     import os
-    os.environ["GEMINI_API_KEY"] = active_gemini_key
+    os.environ["HF_TOKEN"] = active_hf_token
     import config
-    config.GEMINI_API_KEY = active_gemini_key
+    config.HF_TOKEN = active_hf_token
     import agent.tools
-    agent.tools.GEMINI_API_KEY = active_gemini_key
+    agent.tools.HF_TOKEN = active_hf_token
     
-    # Add a reset button to allow clearing the loaded key
-    if st.sidebar.button("Clear API Key"):
-        if "gemini_api_key" in st.session_state:
-            del st.session_state["gemini_api_key"]
-        os.environ["GEMINI_API_KEY"] = ""
-        config.GEMINI_API_KEY = ""
-        agent.tools.GEMINI_API_KEY = ""
+    # Add a reset button to allow clearing the loaded token
+    if st.sidebar.button("Clear HF Token"):
+        if "hf_token" in st.session_state:
+            del st.session_state["hf_token"]
+        os.environ["HF_TOKEN"] = ""
+        config.HF_TOKEN = ""
+        agent.tools.HF_TOKEN = ""
         st.rerun()
 else:
-    st.sidebar.warning("🟡 Gemini Key Missing")
-    entered_key = st.sidebar.text_input(
-        "Enter Gemini API Key", 
-        type="password", 
-        placeholder="Paste your API key here...",
-        help="Get a free key at https://aistudio.google.com/"
+    st.sidebar.warning("🟡 HuggingFace Token Missing")
+    entered_token = st.sidebar.text_input(
+        "Enter HF Token",
+        type="password",
+        placeholder="Paste your HF token here...",
+        help="Get a free token at https://huggingface.co/settings/tokens"
     )
-    if entered_key:
-        st.session_state["gemini_api_key"] = entered_key
+    if entered_token:
+        st.session_state["hf_token"] = entered_token
         st.rerun()
         
     st.sidebar.info(f"Fallback Endpoint:\n`LM Studio (localhost:1234)`")
