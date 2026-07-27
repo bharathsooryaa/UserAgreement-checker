@@ -1,3 +1,14 @@
+---
+title: TOS Guardian
+emoji: 🛡️
+colorFrom: indigo
+colorTo: purple
+sdk: streamlit
+python_version: "3.13"
+app_file: app.py
+pinned: false
+---
+
 # 🛡️ TOS Guardian — Legal AI Auditor & Consumer Advocate
 
 TOS Guardian is an autonomous AI-powered Terms of Service (TOS) auditor and consumer rights agent. Built on **LangChain** and featuring both an interactive **Streamlit dashboard** and a **Model Context Protocol (MCP) server**, it scans long, complex legal agreements, flags predatory clauses, calculates risk scorecards, and provides semantic diff comparisons between document versions.
