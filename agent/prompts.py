@@ -2,9 +2,8 @@
 
 Both modes share one system message describing the task and the three
 labels. Qwen3 is a hybrid-reasoning model that emits a <think>...</think>
-block by default; we append `/no_think` to suppress it, since a 1.7B model's
-context budget is better spent on few-shot examples than on chain-of-thought,
-and the classifier's parser strips any stray <think> block defensively
+block; we let it reason naturally to improve borderline-case accuracy.
+The classifier's parser strips any stray <think> block defensively
 regardless.
 """
 
@@ -31,9 +30,7 @@ mandatory arbitration with class-action waiver, unreasonable termination \
 rights without recourse).
 
 Respond with ONLY a single JSON object, no other text, in exactly this form:
-{"label": "<one of clearly_fair, potentially_unfair, clearly_unfair>", "reason": "<one sentence explaining why>"}
-
-/no_think"""
+{"label": "<one of clearly_fair, potentially_unfair, clearly_unfair>", "reason": "<one sentence explaining why>"}"""
 
 
 def _format_clause_block(clause: str) -> str:

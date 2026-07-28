@@ -148,7 +148,7 @@ class TOSClassifier:
         if examples is None:
             if retriever is None:
                 raise ValueError("Provide either `retriever` or `examples`.")
-            examples = retriever.retrieve(clause, k=k)
+            examples = retriever.retrieve_stratified(clause, k=k)
 
         messages = build_few_shot_messages(clause, examples)
         raw, latency = self._invoke(messages)
