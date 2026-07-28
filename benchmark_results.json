@@ -1,0 +1,253 @@
+{
+  "summary": {
+    "config": {
+      "k": 3,
+      "limit": 9,
+      "total_test": 9
+    },
+    "accuracy": {
+      "zero_shot": 44.4,
+      "rag_fewshot_similarity": 33.3,
+      "rag_fewshot_balanced": 33.3,
+      "delta_similarity_vs_zero": -11.1,
+      "delta_balanced_vs_zero": -11.1,
+      "delta_balanced_vs_similarity": 0.0
+    }
+  },
+  "results": [
+    {
+      "index": 0,
+      "clause_text": "WARNING: IMPORTANT DISCLAIMER ABOUT LOCATION DATA.",
+      "true_label": "green",
+      "zero_shot": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "The clause allows the company to hide significant liability regarding location data usage.",
+        "user_impact": "Users may unknowingly expose sensitive location data, leading to privacy breaches or misuse.",
+        "reasoning": "The clause allows the company to hide significant liability regarding location data usage. It creates a risk for the user by potentially exposing their location data without clear understanding or control, impacting privacy and security negatively."
+      },
+      "rag_fewshot_similarity": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "This clause warns users about the importance of providing accurate location data.",
+        "user_impact": "The user faces potential inconvenience and possible negative consequences due to inaccurate location data, with no clear recourse or guarantee from the company.",
+        "reasoning": "This clause warns users about the importance of providing accurate location data. While it doesn't directly harm the user, it places the burden of ensuring data accuracy squarely on the user, potentially leading to inaccurate location-based services or even privacy risks if data is misused. This creates a risk for the user as they bear the responsibility for data accuracy without clear company guarantees or protections."
+      },
+      "rag_fewshot_balanced": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "This clause warns users about the importance of providing accurate location data, placing responsibility on the user.",
+        "user_impact": "Users are held accountable for providing accurate location data, potentially exposing them to risks if they fail to do so correctly.",
+        "reasoning": "This clause warns users about the importance of providing accurate location data, placing responsibility on the user. It doesn't remove rights but limits company liability by requiring user diligence. This creates a risk for the user as they bear the risk of incorrect or outdated location data leading to potential issues (e.g., delivery problems, privacy concerns)."
+      }
+    },
+    {
+      "index": 1,
+      "clause_text": "When using this information for any financial purpose, we advise you to consult a qualified professional to verify the accuracy of the currency rates.",
+      "true_label": "green",
+      "zero_shot": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "The clause allows the company to remove user rights and potentially enable data misuse by advising users to consult a professional for financial currency rate verification.",
+        "user_impact": "Users may face risks including inaccurate financial advice leading to poor investment decisions, lack of recourse if the advice is incorrect, and potential data misuse due to reliance on professional services without clear guarantees.",
+        "reasoning": "The clause allows the company to remove user rights and potentially enable data misuse by advising users to consult a professional for financial currency rate verification. It also involves risk of data misuse due to implied reliance on professional advice without guaranteeing accuracy, and potential for hidden liability through 'good faith' disclaimers."
+      },
+      "rag_fewshot_similarity": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "This clause requires users to consult a professional for financial verification of currency rates, implying the company benefits by potentially misrepresenting the accuracy of these rates.",
+        "user_impact": "Users are placed at financial risk as they must seek professional advice, potentially missing out on accurate rate information and facing potential losses.",
+        "reasoning": "This clause requires users to consult a professional for financial verification of currency rates, implying the company benefits by potentially misrepresenting the accuracy of these rates. It limits user benefit by shifting risk to the user and creating a dependency on external expertise. This is a clear removal of user rights and protection, aligning with 'red' risk."
+      },
+      "rag_fewshot_balanced": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "The clause requires users to consult a professional for financial verification, shifting the burden of accuracy assessment to the user.",
+        "user_impact": "Users are exposed to potential financial loss due to inaccurate rates without recourse or professional guidance.",
+        "reasoning": "The clause requires users to consult a professional for financial verification, shifting the burden of accuracy assessment to the user. This limits the company's liability for potential inaccuracies and places a significant responsibility on the user, creating a risk for the user."
+      }
+    },
+    {
+      "index": 2,
+      "clause_text": "You’re okay with us providing notices and messages to you through our websites, apps, and contact information.",
+      "true_label": "green",
+      "zero_shot": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "The clause allows the company to provide notices and messages to users across various platforms.",
+        "user_impact": "Users may be subjected to intrusive or unwanted communications, and their data could be collected without their explicit consent or understanding.",
+        "reasoning": "The clause allows the company to provide notices and messages to users across various platforms. While this facilitates communication, it also creates a risk for users by potentially exposing them to unwanted communications or data collection without clear opt-out mechanisms. This is a red flag as it hides significant liability and user rights."
+      },
+      "rag_fewshot_similarity": {
+        "predicted": "yellow",
+        "correct": false,
+        "reason": "This clause allows the company to broadly distribute notices and messages across multiple channels including websites, apps, and contact information.",
+        "user_impact": "The user may experience increased exposure to communications without clear opt-out mechanisms or control over frequency, potentially leading to privacy concerns or unwanted interactions.",
+        "reasoning": "This clause allows the company to broadly distribute notices and messages across multiple channels including websites, apps, and contact information. While this is a common practice, it doesn't necessarily create significant harm or disadvantage for the user. However, it does mean users may receive numerous communications without clear control over what they see or when, potentially leading to information overload or unwanted solicitations. This falls into the 'yellow' category as it's not abusive but still warrants user awareness and control."
+      },
+      "rag_fewshot_balanced": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "This clause allows the company to broadly distribute notices and messages across multiple channels (websites, apps, contact info) without specifying a preferred method.",
+        "user_impact": "Users may unknowingly be subjected to changes or practices they didn't consent to, increasing their vulnerability.",
+        "reasoning": "This clause allows the company to broadly distribute notices and messages across multiple channels (websites, apps, contact info) without specifying a preferred method. This creates a significant risk for users as it limits their ability to control how and where they receive important information about changes, privacy practices, or other critical updates. It doesn't clearly disclose liability or user rights, potentially exposing users to unforeseen terms or practices."
+      }
+    },
+    {
+      "index": 3,
+      "clause_text": "2.5 Whilst we try to be as accurate as possible, all information provided is approximate and is provided in good faith.",
+      "true_label": "red",
+      "zero_shot": {
+        "predicted": "red",
+        "correct": true,
+        "reason": "The clause allows the company to remove user rights and potentially enable data misuse by stating information is 'approximate' and provided 'in good faith'.",
+        "user_impact": "Users lose significant control over their data and rights, potentially facing inaccurate information and limited recourse.",
+        "reasoning": "The clause allows the company to remove user rights and potentially enable data misuse by stating information is 'approximate' and provided 'in good faith'. This creates a risk for the user as their rights are diminished and they bear all potential risks without clear liability protection or transparency about data accuracy."
+      },
+      "rag_fewshot_similarity": {
+        "predicted": "red",
+        "correct": true,
+        "reason": "This clause allows the company to continue providing approximate information without guaranteeing accuracy.",
+        "user_impact": "Users may face inaccuracies in the information provided, potentially leading to harm or financial loss.",
+        "reasoning": "This clause allows the company to continue providing approximate information without guaranteeing accuracy. This creates a risk for the user as they are not assured the information is correct, potentially leading to financial loss or other negative consequences if the information is inaccurate."
+      },
+      "rag_fewshot_balanced": {
+        "predicted": "red",
+        "correct": true,
+        "reason": "This clause allows the company to provide approximate information without liability.",
+        "user_impact": "Users may receive misleading or incomplete information, leading to potential financial loss, incorrect actions, or dissatisfaction.",
+        "reasoning": "This clause allows the company to provide approximate information without liability. It creates a risk for the user by potentially exposing them to inaccurate data, impacting their decision-making based on this information. This is not transparent about the limitations of accuracy and shifts some risk onto the user."
+      }
+    },
+    {
+      "index": 4,
+      "clause_text": "Your UGC",
+      "true_label": "red",
+      "zero_shot": {
+        "predicted": "red",
+        "correct": true,
+        "reason": "This clause allows the company to remove user rights, potentially enabling data misuse and selling user-generated content (UGC) without user consent or opt-out options.",
+        "user_impact": "Users lose control over their UGC, face potential data misuse, and have no clear way to protect their rights or data.",
+        "reasoning": "This clause allows the company to remove user rights, potentially enabling data misuse and selling user-generated content (UGC) without user consent or opt-out options. This creates significant risk for users as their personal data and creative contributions are exploited without transparency or recourse."
+      },
+      "rag_fewshot_similarity": {
+        "predicted": "red",
+        "correct": true,
+        "reason": "This clause allows the company to potentially use or sell the user's content (UGC) without explicit consent, creating a significant risk for the user regarding privacy and potential misuse of their personal information.",
+        "user_impact": "The clause removes user rights and hides significant liability for data misuse.",
+        "reasoning": "This clause allows the company to potentially use or sell the user's content (UGC) without explicit consent, creating a significant risk for the user regarding privacy and potential misuse of their personal information. It doesn't fully protect the user's rights as it doesn't address data deletion or opt-out options."
+      },
+      "rag_fewshot_balanced": {
+        "predicted": "red",
+        "correct": true,
+        "reason": "This clause allows the company to remove, edit or disable any user-generated content (UGC) at their sole discretion.",
+        "user_impact": "Users risk having their content removed or altered without any clear explanation or opportunity to appeal, severely limiting their freedom of expression and potential benefits from their UGC.",
+        "reasoning": "This clause allows the company to remove, edit or disable any user-generated content (UGC) at their sole discretion. This creates a significant risk for users as it potentially removes their contributions without cause or recourse, impacting their ability to express themselves freely online."
+      }
+    },
+    {
+      "index": 5,
+      "clause_text": "This Agreement, as modified from time to time, constitutes the entire agreement between you and Tumblr with respect to the subject matter hereof.",
+      "true_label": "red",
+      "zero_shot": {
+        "predicted": "red",
+        "correct": true,
+        "reason": "The clause allows the company to remove all user rights and potentially misuse data without clear recourse for the user.",
+        "user_impact": "This clause severely limits user rights and exposes them to potential data misuse and lack of recourse.",
+        "reasoning": "The clause allows the company to remove all user rights and potentially misuse data without clear recourse for the user. It also enables data selling without opt-out, which is a significant risk for users."
+      },
+      "rag_fewshot_similarity": {
+        "predicted": "red",
+        "correct": true,
+        "reason": "This clause allows Tumblr to modify the agreement unilaterally without user consent, which removes user rights and hides significant liability.",
+        "user_impact": "Users lose control over changes to the agreement and face potential loss of rights without any protection or remedy.",
+        "reasoning": "This clause allows Tumblr to modify the agreement unilaterally without user consent, which removes user rights and hides significant liability. This creates a high risk for users as their rights are potentially removed or significantly weakened, and they bear all the risk without any recourse."
+      },
+      "rag_fewshot_balanced": {
+        "predicted": "red",
+        "correct": true,
+        "reason": "This clause allows Tumblr to modify the agreement at any time without notice, which significantly limits the user's ability to change terms or seek recourse if the changes are unfavorable.",
+        "user_impact": "Users are deprived of the right to modify terms, potentially facing unfavorable changes without any recourse or notice.",
+        "reasoning": "This clause allows Tumblr to modify the agreement at any time without notice, which significantly limits the user's ability to change terms or seek recourse if the changes are unfavorable. This creates a high risk for the user as it hides substantial changes and potential harms."
+      }
+    },
+    {
+      "index": 6,
+      "clause_text": "Skyscanner facilitates your bookings with Travel Providers but is not responsible and has no liability to you in respect of such bookings.",
+      "true_label": "yellow",
+      "zero_shot": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "The clause removes user rights by absolving Skyscanner of liability for bookings made through Travel Providers.",
+        "user_impact": "Users are left with no recourse and face potential financial loss or inconvenience without any legal protection.",
+        "reasoning": "The clause removes user rights by absolving Skyscanner of liability for bookings made through Travel Providers. This creates significant risk for the user as they bear all risks without recourse or opt-out options, effectively limiting their ability to seek redress if something goes wrong."
+      },
+      "rag_fewshot_similarity": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "The clause explicitly states Skyscanner is not responsible for travel provider actions and has no liability for bookings.",
+        "user_impact": "Users are left vulnerable to potential issues with travel providers without recourse or protection.",
+        "reasoning": "The clause explicitly states Skyscanner is not responsible for travel provider actions and has no liability for bookings. This removes user rights, hides significant liability, and puts the user at risk of unchecked risks associated with third-party providers. It doesn't just limit liability, it actively removes user protections."
+      },
+      "rag_fewshot_balanced": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "The clause explicitly states 'Skyscanner facilitates your bookings with Travel Providers but is not responsible and has no liability to you in respect of such bookings.",
+        "user_impact": "The user is left with no recourse if something goes wrong during their booking, shifting all risk to themselves.",
+        "reasoning": "The clause explicitly states 'Skyscanner facilitates your bookings with Travel Providers but is not responsible and has no liability to you in respect of such bookings.' This removes the company's liability for any issues arising from the bookings, placing the risk entirely on the user. It doesn't protect the user or disclose significant risks, but rather absolves the company of responsibility.\n\nThis aligns with 'red' as it removes user rights and hides significant liability at the company's advantage."
+      }
+    },
+    {
+      "index": 7,
+      "clause_text": "By accessing or signing up to receive Communications, you agree to be bound by these Terms.",
+      "true_label": "yellow",
+      "zero_shot": {
+        "predicted": "yellow",
+        "correct": true,
+        "reason": "The clause allows the company to remove user rights, potentially enabling data misuse and hiding significant liability.",
+        "user_impact": "Users may face reduced protections and increased risk of data misuse due to unclear terms.",
+        "reasoning": "The clause allows the company to remove user rights, potentially enabling data misuse and hiding significant liability. It uses vague language ('approximate', 'good faith') which doesn't fully protect the user but isn't excessively abusive."
+      },
+      "rag_fewshot_similarity": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "This clause allows the company to remove user rights and potentially enable data misuse or misuse of user data.",
+        "user_impact": "Users may face reduced rights and increased vulnerability to data misuse or unfair terms.",
+        "reasoning": "This clause allows the company to remove user rights and potentially enable data misuse or misuse of user data. It doesn't explicitly limit liability but implies a significant imbalance in favor of the company, which aligns with 'red' risk due to its potential to harm the user substantially without adequate protection or recourse."
+      },
+      "rag_fewshot_balanced": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "This clause allows the company to remove user rights and potentially enable data misuse or misuse of user data at the user's expense.",
+        "user_impact": "Users risk losing significant control over their data and rights, with no clear recourse if issues arise.",
+        "reasoning": "This clause allows the company to remove user rights and potentially enable data misuse or misuse of user data at the user's expense. It uses vague language ('These terms are posted...') without clear liability protection, which is a red flag."
+      }
+    },
+    {
+      "index": 8,
+      "clause_text": "Booking.com may, at its discretion, (partially) alter, limit or modify the Genius programme structure or any other feature of the programme (including but not limited to the (status of the) subject Genius level(s)), for any reason, without prior notice.",
+      "true_label": "yellow",
+      "zero_shot": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "The clause allows Booking.",
+        "user_impact": "Users face potential loss of service, uncertainty about future terms, and reduced control over their booking experience.",
+        "reasoning": "The clause allows Booking.com to unilaterally change or modify the Genius programme structure or features without prior notice. This creates a significant risk for users as it potentially limits their access to services, alters terms they may not understand, and removes transparency about changes that could impact their experience."
+      },
+      "rag_fewshot_similarity": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "The clause allows Booking.",
+        "user_impact": "Users may experience unexpected changes to their benefits or rights without being informed or able to opt-out.",
+        "reasoning": "The clause allows Booking.com to alter, limit or modify the Genius programme structure or features without prior notice. This creates a risk for the user by potentially changing their benefits or rights without warning or recourse."
+      },
+      "rag_fewshot_balanced": {
+        "predicted": "red",
+        "correct": false,
+        "reason": "The clause allows Booking.",
+        "user_impact": "Users may experience unexpected changes to their benefits or rights without notice, leading to potential frustration and loss of trust.",
+        "reasoning": "The clause allows Booking.com to alter or modify the Genius programme structure or features at any time without prior notice. This creates a risk for users by potentially changing their benefits or rights without their knowledge or consent, impacting their ability to benefit from the programme as intended."
+      }
+    }
+  ]
+}

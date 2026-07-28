@@ -8,7 +8,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from rag.chunker import ClauseAwareSplitter
 from agent.tools import get_llm, extract_text_content
-from agent.prompts import CLAUSE_RISK_PROMPT
+from agent.prompts import CLAUSE_RISK_PROMPT, LABEL_DEFINITIONS
 from db.connection import init_db
 from db.queries import insert_document, semantic_search, get_clauses
 from rag.ingestor import TOSIngestor
@@ -181,6 +181,7 @@ def evaluate_llm_risk_scanner():
         dp_context = "\n".join(matching_patterns) if matching_patterns else "None"
         
         prompt = CLAUSE_RISK_PROMPT.format(
+            label_definitions=LABEL_DEFINITIONS,
             clause_type=category,
             clause_text=text,
             dark_patterns_context=dp_context
@@ -195,14 +196,21 @@ def evaluate_llm_risk_scanner():
                 
             parsed = json.loads(content)
             pred_risk = parsed.get("risk_level", "unclassified").lower()
+            pred_reason = parsed.get("reason", "(no reason provided)")
+            pred_impact = parsed.get("user_impact", "(no impact provided)")
         except Exception as e:
             print(f"Error evaluating clause {idx}: {e}")
             pred_risk = "unclassified"
+            pred_reason = "(parse error)"
+            pred_impact = "(parse error)"
             
         y_true.append(true_risk)
         y_pred.append(pred_risk)
         
-        print(f"Clause {idx} (true: {true_risk:<6}) -> Predicted: {pred_risk:<12} | {'✅ MATCH' if true_risk == pred_risk else '❌ MISMATCH'}")
+        match = "✅ MATCH" if true_risk == pred_risk else "❌ MISMATCH"
+        print(f"Clause {idx} (true: {true_risk:<6}) -> Pred: {pred_risk:<12} | {match}")
+        print(f"  Reason:      {pred_reason}")
+        print(f"  User Impact: {pred_impact}")
         
     risks = ["red", "yellow", "green"]
     # Filter only risks present

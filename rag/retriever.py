@@ -3,7 +3,7 @@ from pydantic import Field
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from langchain_core.documents import Document
-from langchain_huggingface import HuggingFaceInferenceAPIEmbeddings
+from langchain_huggingface import HuggingFaceEndpointEmbeddings
 
 from config import EMBEDDING_MODEL, HF_TOKEN, TOP_K_RETRIEVAL
 from db.queries import semantic_search
@@ -17,7 +17,7 @@ class TOSRetriever(BaseRetriever):
     doc_id: str = Field(description="The unique identifier of the TOS document to query")
     clause_type: Optional[str] = Field(default=None, description="Optional category filter for the search")
     k: int = Field(default=TOP_K_RETRIEVAL, description="Number of documents to retrieve")
-    embeddings: HuggingFaceInferenceAPIEmbeddings = Field(default=None, description="HF Inference Embeddings model")
+    embeddings: HuggingFaceEndpointEmbeddings = Field(default=None, description="HF Inference Embeddings model")
 
     class Config:
         arbitrary_types_allowed = True
@@ -25,9 +25,9 @@ class TOSRetriever(BaseRetriever):
     def __init__(self, **data):
         super().__init__(**data)
         if self.embeddings is None:
-            self.embeddings = HuggingFaceInferenceAPIEmbeddings(
-                api_key=HF_TOKEN,
-                model_name=EMBEDDING_MODEL
+            self.embeddings = HuggingFaceEndpointEmbeddings(
+                model=EMBEDDING_MODEL,
+                huggingfacehub_api_token=HF_TOKEN,
             )
 
     def _get_relevant_documents(

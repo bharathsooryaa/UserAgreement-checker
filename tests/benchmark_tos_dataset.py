@@ -7,9 +7,11 @@ import time
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from agent.tools import get_llm, extract_text_content
-from agent.prompts import CLAUSE_RISK_PROMPT
-from scratch.evaluate_pipeline import calculate_metrics, print_metrics_table, invoke_with_retry
+from agent.prompts import CLAUSE_RISK_PROMPT, LABEL_DEFINITIONS
 from config import DARK_PATTERNS_JSON
+
+# Import from sibling tests module
+from tests.evaluate_pipeline import calculate_metrics, print_metrics_table, invoke_with_retry
 
 def main():
     print("=" * 65)
@@ -96,6 +98,7 @@ def main():
         dp_context = "\n".join(matching_patterns) if matching_patterns else "None"
         
         prompt = CLAUSE_RISK_PROMPT.format(
+            label_definitions=LABEL_DEFINITIONS,
             clause_type=category,
             clause_text=text,
             dark_patterns_context=dp_context

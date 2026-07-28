@@ -1,16 +1,20 @@
 import json
+
 from langchain_core.tools import StructuredTool
 from langchain_huggingface import HuggingFaceEndpoint
 from langchain_openai import ChatOpenAI
 
-from config import HF_TOKEN, HF_INFERENCE_MODEL, LM_STUDIO_BASE_URL, LM_STUDIO_MODEL, DARK_PATTERNS_JSON
+from config import (
+    HF_TOKEN, HF_INFERENCE_MODEL, LM_STUDIO_BASE_URL, LM_STUDIO_MODEL,
+    DARK_PATTERNS_JSON
+)
 from models.schemas import (
     TOSIngestInput, TOSQueryInput, TOSFlagInput, TOSScoreInput, TOSDiffInput, TOSReportInput
 )
 from rag.ingestor import TOSIngestor
 from rag.retriever import TOSRetriever
 from db.queries import get_clauses, update_clause_risk, get_document
-from agent.prompts import CLAUSE_RISK_PROMPT, PLAIN_ENGLISH_QA_PROMPT, REPORT_GENERATION_PROMPT
+from agent.prompts import CLAUSE_RISK_PROMPT, PLAIN_ENGLISH_QA_PROMPT, REPORT_GENERATION_PROMPT, LABEL_DEFINITIONS
 
 def extract_text_content(content) -> str:
     """Helper to robustly extract string content from LangChain messages (handles strings, lists of dicts/strings)."""
@@ -148,6 +152,7 @@ def tos_flag(doc_id: str) -> str:
         dp_context = "\n".join(matching_patterns) if matching_patterns else "None"
         
         prompt = CLAUSE_RISK_PROMPT.format(
+            label_definitions=LABEL_DEFINITIONS,
             clause_type=c["clause_type"],
             clause_text=c["clause_text"],
             dark_patterns_context=dp_context

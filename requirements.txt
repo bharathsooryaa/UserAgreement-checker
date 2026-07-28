@@ -16,6 +16,11 @@ pypdf>=3.17.0
 # Web Interface
 streamlit>=1.30.0
 
+# Benchmarking
+datasets>=2.14.0
+sentence-transformers>=3.0.0
+scikit-learn>=1.3.0
+
 # Utilities
 pydantic>=2.0.0
 python-dotenv>=1.0.0

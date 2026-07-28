@@ -187,7 +187,36 @@ python3 tests/test_rag.py
 
 # Verify Agent Executor configuration and tool outputs
 python3 tests/test_agent.py
+
+# Run RAG-as-few-shot benchmark (zero-shot vs RAG-few-shot comparison)
+python3 tests/benchmark_rag_fewshot.py --k 3 --limit 0
 ```
+
+---
+
+## 📊 Benchmarks
+
+Risk classification evaluated on the [CodeHima/TOS_Dataset](https://huggingface.co/datasets/CodeHima/TOS_Dataset) using a stratified 70-15-15 train/val/test split (6,831 total clauses).
+
+### RAG-as-Few-Shot Approach
+
+Instead of static examples, we retrieve the top-k most semantically similar labeled clauses from the training set using `sentence-transformers/all-MiniLM-L6-v2` embeddings and inject them as dynamic few-shot examples in the prompt.
+
+```
+Test Clause → embed → cosine similarity vs 4,781 train embeddings → top-k → prompt → LLM
+```
+
+### Results: `google/gemma-4-e4b` (via LM Studio)
+
+> Run `python3 tests/benchmark_rag_fewshot.py --k 3 --limit 0` for full results (1,025 test samples).
+> Use `--limit N` for a quick balanced subset. Set `--skip-zero-shot` to run only RAG-few-shot.
+
+| Strategy | Accuracy | Green F1 | Yellow F1 | Red F1 |
+|----------|----------|----------|-----------|--------|
+| Zero-Shot | _(run benchmark)_ | - | - | - |
+| RAG-Few-Shot (k=3) | _(run benchmark)_ | - | - | - |
+
+> **Note**: Full benchmark takes ~12 hours on a 4B model at ~40s/inference. Use `--limit 30` for a quick smoke test (~40 min).
 
 ---
 
@@ -218,5 +247,7 @@ UserAgreement-checker/
 └── tests/                  # Verification scripts
     ├── test_agent.py       # Verifies LangChain Agent tools
     ├── test_gemini.py      # Tests connection to Gemini API
-    └── test_rag.py         # Tests ingestion and vector similarity retrieval
+    ├── test_rag.py         # Tests ingestion and vector similarity retrieval
+    ├── evaluate_pipeline.py  # Metrics utilities + golden dataset eval
+    └── benchmark_rag_fewshot.py  # RAG-as-few-shot benchmark (70-15-15 split)
 ```

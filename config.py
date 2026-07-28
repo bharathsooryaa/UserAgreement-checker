@@ -35,6 +35,9 @@ CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "800"))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "100"))
 TOP_K_RETRIEVAL = int(os.getenv("TOP_K_RETRIEVAL", "6"))
 
+# HuggingFace Datasets Cache — store TOS_Dataset in project's data/ folder
+os.environ["HF_DATASETS_CACHE"] = str(BASE_DIR / "data" / "datasets_cache")
+
 # Risk Weights for Scoring
 RISK_WEIGHTS = {
     "red": 10,
