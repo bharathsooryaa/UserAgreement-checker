@@ -29,7 +29,10 @@ def load_rows(path: Path) -> list[dict]:
 def get_embeddings():
     from langchain_huggingface import HuggingFaceEmbeddings
 
-    return HuggingFaceEmbeddings(model_name=config.EMBEDDING_MODEL)
+    return HuggingFaceEmbeddings(
+        model_name=config.EMBEDDING_MODEL,
+        model_kwargs={"device": "cpu"},
+    )
 
 
 def build_store(rebuild: bool = False, batch_size: int = 256):

@@ -40,7 +40,10 @@ class Retriever:
                 "Run `python -m rag.store` first."
             )
 
-        self._embeddings = HuggingFaceEmbeddings(model_name=config.EMBEDDING_MODEL)
+        self._embeddings = HuggingFaceEmbeddings(
+            model_name=config.EMBEDDING_MODEL,
+            model_kwargs={"device": "cpu"},
+        )
         self._store = Chroma(
             collection_name=config.COLLECTION_NAME,
             embedding_function=self._embeddings,

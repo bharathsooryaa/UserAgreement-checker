@@ -25,7 +25,12 @@ from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import config  # noqa: E402
-from agent.prompts import build_few_shot_messages, build_zero_shot_messages  # noqa: E402
+from agent.prompts import (  # noqa: E402
+    build_few_shot_messages,
+    build_summarization_messages,
+    build_summary_aware_messages,
+    build_zero_shot_messages,
+)
 
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 _CODE_FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL | re.IGNORECASE)
@@ -132,6 +137,30 @@ class TOSClassifier:
             label=label, reason=reason, raw=raw, parse_method=method, latency_s=latency
         )
 
+    def _summarize_examples(self, examples: list) -> tuple[dict[str, str], float]:
+        """Run the summarization agent over retrieved examples.
+
+        Returns (summary_dict, latency_s).  Summary is empty dict on failure.
+        """
+        import json
+
+        messages = build_summarization_messages(examples)
+        raw, latency = self._invoke(messages)
+
+        cleaned = _strip_think(raw)
+        obj = _try_json_loads(cleaned)
+        if obj and all(k in obj for k in config.LABELS):
+            return {k: str(obj[k]) for k in config.LABELS}, latency
+
+        # Fallback: try code-fence extraction
+        fence_match = _CODE_FENCE_RE.search(cleaned)
+        if fence_match:
+            obj = _try_json_loads(fence_match.group(1).strip())
+            if obj and all(k in obj for k in config.LABELS):
+                return {k: str(obj[k]) for k in config.LABELS}, latency
+
+        return {}, latency
+
     def classify_few_shot(
         self,
         clause: str,
@@ -139,26 +168,38 @@ class TOSClassifier:
         examples: Optional[list] = None,
         k: int = config.DEFAULT_K,
     ) -> ClassificationResult:
-        """Classify with few-shot examples.
+        """Classify using a two-step summarization-then-classify pipeline.
 
-        Pass either a ``retriever`` (an ``rag.retriever.Retriever`` instance,
-        used to fetch examples live) or a pre-fetched ``examples`` list
-        (useful in eval loops to avoid re-querying Chroma per mode).
+        1. Retrieve stratified examples via the retriever.
+        2. Summarization agent: distill those examples into per-label patterns.
+        3. Classification agent: classify using the distilled patterns.
+
+        Falls back gracefully: if the summarization agent produces nothing,
+        the classifier runs zero-shot.
         """
         if examples is None:
             if retriever is None:
                 raise ValueError("Provide either `retriever` or `examples`.")
             examples = retriever.retrieve_stratified(clause, k=k)
 
-        messages = build_few_shot_messages(clause, examples)
+        # Step 1: Summarization agent
+        summary, summarize_latency = self._summarize_examples(examples)
+
+        # Step 2: Classification — use summary if available, else zero-shot
+        if summary:
+            messages = build_summary_aware_messages(clause, summary)
+        else:
+            messages = build_zero_shot_messages(clause)
+
         raw, latency = self._invoke(messages)
         label, reason, method = parse_response(raw)
+
         return ClassificationResult(
             label=label,
             reason=reason,
             raw=raw,
             parse_method=method,
-            latency_s=latency,
+            latency_s=summarize_latency + latency,
             examples_used=examples,
         )
 

@@ -1,15 +1,16 @@
-"""Benchmark runner: zero-shot vs few-shot on a label-stratified sample.
+"""Benchmark runner: BERT classifier on a class-balanced sample.
 
 Usage:
     python -m agent.eval --n 50
     python -m agent.eval --n all
-    python -m agent.eval --n 100 --mode few_shot
-    python -m agent.eval --n 100 --k 3
     python -m agent.eval --n 100 --seed 7
 
-Writes each prediction to results/raw_predictions.jsonl as it completes (so
-an interrupted run keeps its partial output) and a final side-by-side
-metrics report to results/benchmark_report.json.
+Samples equally from each label (balanced) so minority classes get fair
+representation.  Writes each prediction to results/bert_predictions.jsonl
+and a final metrics report to results/bert_benchmark_report.json.
+
+BERT inference is local (no SML needed) so evaluation is fast and
+sequential.
 """
 
 import argparse
@@ -17,13 +18,11 @@ import json
 import random
 import sys
 import time
-from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import config  # noqa: E402
-from agent.classifier import TOSClassifier, check_connection  # noqa: E402
-from rag.retriever import Retriever  # noqa: E402
+from agent.bert_classifier import BERTClassifier  # noqa: E402
 
 
 def load_eval_rows() -> list[dict]:
@@ -40,29 +39,50 @@ def load_eval_rows() -> list[dict]:
     return rows
 
 
-def stratified_sample(rows: list[dict], n: int, seed: int) -> list[dict]:
-    """Sample n rows preserving each label's proportion of the full set.
-
-    If n >= len(rows), returns all rows (shuffled) rather than raising.
-    """
+def balanced_sample(rows: list[dict], n: int, seed: int) -> list[dict]:
+    """Sample n rows with equal representation from each label."""
     if n >= len(rows):
         rows = rows[:]
         random.Random(seed).shuffle(rows)
         return rows
 
-    by_label = defaultdict(list)
+    labels = config.LABELS
+    by_label = {lbl: [] for lbl in labels}
     for row in rows:
-        by_label[row["label"]].append(row)
+        lbl = row["label"]
+        if lbl in by_label:
+            by_label[lbl].append(row)
 
     rng = random.Random(seed)
     for bucket in by_label.values():
         rng.shuffle(bucket)
 
-    total = len(rows)
+    per_label = n // len(labels)
+    remainder = n % len(labels)
+
     sample = []
-    for label, bucket in by_label.items():
-        take = max(1, round(n * len(bucket) / total))
+    for lbl in labels:
+        bucket = by_label[lbl]
+        take = min(per_label, len(bucket))
         sample.extend(bucket[:take])
+        by_label[lbl] = bucket[take:]
+
+    remaining_slots = remainder
+    for lbl in labels:
+        if remaining_slots <= 0:
+            break
+        extra = by_label[lbl]
+        if extra:
+            take = min(remaining_slots, len(extra))
+            sample.extend(extra[:take])
+            remaining_slots -= take
+
+    if len(sample) < n:
+        all_remaining = []
+        for lbl in labels:
+            all_remaining.extend(by_label[lbl])
+        rng.shuffle(all_remaining)
+        sample.extend(all_remaining[: n - len(sample)])
 
     rng.shuffle(sample)
     return sample[:n]
@@ -77,16 +97,13 @@ def compute_metrics(y_true: list[str], y_pred: list[str]) -> dict:
     )
 
     labels = config.LABELS
-    # Predictions that failed to parse (None) are scored as always-wrong by
-    # mapping them to a sentinel that can't match any true label.
-    y_pred_scored = [p if p in labels else "__unparsed__" for p in y_pred]
 
-    accuracy = accuracy_score(y_true, y_pred_scored)
-    macro_f1 = f1_score(y_true, y_pred_scored, labels=labels, average="macro", zero_division=0)
+    accuracy = accuracy_score(y_true, y_pred)
+    macro_f1 = f1_score(y_true, y_pred, labels=labels, average="macro", zero_division=0)
     precision, recall, f1, support = precision_recall_fscore_support(
-        y_true, y_pred_scored, labels=labels, zero_division=0
+        y_true, y_pred, labels=labels, zero_division=0
     )
-    cm = confusion_matrix(y_true, y_pred_scored, labels=labels)
+    cm = confusion_matrix(y_true, y_pred, labels=labels)
 
     per_class = {
         label: {
@@ -106,75 +123,98 @@ def compute_metrics(y_true: list[str], y_pred: list[str]) -> dict:
     }
 
 
-def run_benchmark(n, modes, k, seed, out_predictions_path, out_report_path):
-    ok, message = check_connection()
-    print(message)
-    if not ok:
-        print("\nAborting: cannot reach LM Studio.")
-        sys.exit(1)
+def compute_confidence_stats(
+    y_true: list[str], y_pred: list[str], confidences: list[dict[str, float]]
+) -> dict:
+    """Compute per-class mean confidence for correct vs incorrect predictions."""
+    labels = config.LABELS
+    stats: dict[str, dict] = {}
+    for lbl in labels:
+        correct_confs = []
+        incorrect_confs = []
+        for true, pred, conf in zip(y_true, y_pred, confidences):
+            if true == lbl:
+                if pred == lbl:
+                    correct_confs.append(conf.get(lbl, 0))
+                else:
+                    incorrect_confs.append(conf.get(lbl, 0))
 
+        def _mean(vals):
+            return round(float(sum(vals) / len(vals)), 4) if vals else None
+
+        stats[lbl] = {
+            "mean_confidence_when_correct": _mean(correct_confs),
+            "mean_confidence_when_incorrect": _mean(incorrect_confs),
+            "n_correct": len(correct_confs),
+            "n_incorrect": len(incorrect_confs),
+        }
+    return stats
+
+
+def run_benchmark(n, seed, out_predictions_path, out_report_path):
     rows = load_eval_rows()
     if n == "all":
         sample = rows[:]
         random.Random(seed).shuffle(sample)
     else:
-        sample = stratified_sample(rows, int(n), seed)
+        sample = balanced_sample(rows, int(n), seed)
 
-    print(f"\nEvaluating {len(sample)} clauses (of {len(rows)} available) on modes: {modes}")
+    print(f"\nEvaluating {len(sample)} clauses (of {len(rows)} available) with BERT")
 
-    classifier = TOSClassifier()
-    retriever = Retriever() if "few_shot" in modes else None
+    print("Loading BERT classifier...")
+    clf = BERTClassifier()
+    print("BERT model loaded OK.\n")
+
+    y_true: list[str] = []
+    y_pred: list[str] = []
+    confidences: list[dict[str, float]] = []
+    latencies: list[float] = []
 
     out_predictions_path.parent.mkdir(parents=True, exist_ok=True)
-    results = {mode: {"y_true": [], "y_pred": [], "latencies": [], "parse_methods": defaultdict(int)}
-               for mode in modes}
 
     from tqdm import tqdm
 
     with out_predictions_path.open("w", encoding="utf-8") as out_f:
         for row in tqdm(sample, desc="Classifying"):
-            clause, true_label = row["text"], row["label"]
+            clause = row["text"]
+            true_label = row["label"]
 
-            for mode in modes:
-                if mode == "zero_shot":
-                    result = classifier.classify_zero_shot(clause)
-                else:
-                    result = classifier.classify_few_shot(clause, retriever=retriever, k=k)
+            t0 = time.monotonic()
+            pred_label, confidence = clf.classify(clause)
+            latency = time.monotonic() - t0
 
-                results[mode]["y_true"].append(true_label)
-                results[mode]["y_pred"].append(result.label)
-                results[mode]["latencies"].append(result.latency_s)
-                results[mode]["parse_methods"][result.parse_method] += 1
+            y_true.append(true_label)
+            y_pred.append(pred_label)
+            confidences.append(confidence)
+            latencies.append(latency)
 
-                out_f.write(
-                    json.dumps(
-                        {
-                            "mode": mode,
-                            "clause": clause,
-                            "true_label": true_label,
-                            "predicted_label": result.label,
-                            "reason": result.reason,
-                            "parse_method": result.parse_method,
-                            "latency_s": round(result.latency_s, 3),
-                            "raw": result.raw,
-                        },
-                        ensure_ascii=False,
-                    )
-                    + "\n"
+            out_f.write(
+                json.dumps(
+                    {
+                        "clause": clause,
+                        "true_label": true_label,
+                        "predicted_label": pred_label,
+                        "confidence": confidence,
+                        "latency_s": round(latency, 3),
+                    },
+                    ensure_ascii=False,
                 )
-                out_f.flush()
+                + "\n"
+            )
 
-    report = {"n_sampled": len(sample), "k": k, "seed": seed, "timestamp": time.time(), "modes": {}}
-    for mode in modes:
-        r = results[mode]
-        metrics = compute_metrics(r["y_true"], r["y_pred"])
-        n_parsed = sum(v for m, v in r["parse_methods"].items() if m != "failed")
-        report["modes"][mode] = {
-            **metrics,
-            "parse_failure_rate": round(1 - n_parsed / len(r["y_pred"]), 3) if r["y_pred"] else None,
-            "parse_method_counts": dict(r["parse_methods"]),
-            "mean_latency_s": round(sum(r["latencies"]) / len(r["latencies"]), 3) if r["latencies"] else None,
-        }
+    metrics = compute_metrics(y_true, y_pred)
+    conf_stats = compute_confidence_stats(y_true, y_pred, confidences)
+    mean_latency = round(sum(latencies) / len(latencies), 4) if latencies else None
+
+    report = {
+        "n_sampled": len(sample),
+        "seed": seed,
+        "timestamp": time.time(),
+        "classifier": "BERT",
+        **metrics,
+        "confidence_calibration": conf_stats,
+        "mean_latency_s": mean_latency,
+    }
 
     out_report_path.parent.mkdir(parents=True, exist_ok=True)
     with out_report_path.open("w", encoding="utf-8") as f:
@@ -187,36 +227,53 @@ def run_benchmark(n, modes, k, seed, out_predictions_path, out_report_path):
 
 
 def print_report(report: dict) -> None:
-    print(f"\n{'='*70}\nBENCHMARK REPORT  (n={report['n_sampled']}, k={report['k']}, seed={report['seed']})\n{'='*70}")
-    for mode, m in report["modes"].items():
-        print(f"\n--- {mode} ---")
-        print(f"accuracy: {m['accuracy']}   macro_f1: {m['macro_f1']}   "
-              f"parse_failure_rate: {m['parse_failure_rate']}   "
-              f"mean_latency_s: {m['mean_latency_s']}")
-        for label, stats in m["per_class"].items():
-            print(f"  {label:<20} precision={stats['precision']:<6} recall={stats['recall']:<6} "
-                  f"f1={stats['f1']:<6} support={stats['support']}")
+    print(f"\n{'='*70}")
+    print(f"BERT BENCHMARK REPORT  (n={report['n_sampled']}, seed={report['seed']})")
+    print(f"{'='*70}")
+    print(f"accuracy: {report['accuracy']}   macro_f1: {report['macro_f1']}   "
+          f"mean_latency_s: {report['mean_latency_s']}")
+
+    print("\nPer-class metrics:")
+    for label, stats in report["per_class"].items():
+        print(f"  {label:<22s} precision={stats['precision']:<6} "
+              f"recall={stats['recall']:<6} f1={stats['f1']:<6} "
+              f"support={stats['support']}")
+
+    print("\nConfusion matrix:")
+    cm = report["confusion_matrix"]
+    header = " " * 20 + "".join(f"{lbl:>12s}" for lbl in cm["labels"])
+    print(header)
+    for i, row in enumerate(cm["matrix"]):
+        cells = "".join(f"{v:>12d}" for v in row)
+        print(f"  {cm['labels'][i]:<18s}{cells}")
+
+    print("\nConfidence calibration (mean confidence):")
+    for lbl, stats in report.get("confidence_calibration", {}).items():
+        c = stats["mean_confidence_when_correct"]
+        i = stats["mean_confidence_when_incorrect"]
+        c_str = f"{c:.3f}" if c is not None else "N/A"
+        i_str = f"{i:.3f}" if i is not None else "N/A"
+        print(f"  {lbl:<22s} correct={c_str}  incorrect={i_str}  "
+              f"(n_correct={stats['n_correct']}, n_incorrect={stats['n_incorrect']})")
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--n", default=str(config.DEFAULT_EVAL_N),
-                         help="Number of clauses to sample (stratified by label), or 'all'.")
-    parser.add_argument("--mode", choices=["zero_shot", "few_shot", "both"], default="both",
-                         help="Which mode(s) to run.")
-    parser.add_argument("--k", type=int, default=config.DEFAULT_K, help="Few-shot example count.")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--n", default=str(config.DEFAULT_EVAL_N),
+        help="Number of clauses to sample (stratified by label), or 'all'.",
+    )
     parser.add_argument("--seed", type=int, default=config.DEFAULT_SEED)
-    parser.add_argument("--out-predictions", type=Path, default=config.RAW_PREDICTIONS_PATH)
-    parser.add_argument("--out-report", type=Path, default=config.BENCHMARK_REPORT_PATH)
+    parser.add_argument("--out-predictions", type=Path, default=config.BERT_PREDICTIONS_PATH)
+    parser.add_argument("--out-report", type=Path, default=config.BERT_BENCHMARK_REPORT_PATH)
     args = parser.parse_args()
 
-    modes = ["zero_shot", "few_shot"] if args.mode == "both" else [args.mode]
     n = "all" if str(args.n).lower() == "all" else args.n
 
     run_benchmark(
         n=n,
-        modes=modes,
-        k=args.k,
         seed=args.seed,
         out_predictions_path=args.out_predictions,
         out_report_path=args.out_report,
